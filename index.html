@@ -1,0 +1,82 @@
+{% extends "base.html" %}
+{% block content %}
+<section class="hero">
+  <div class="container hero-inner">
+    <span class="eyebrow">Professional Photography Studio</span>
+    <h1>{{ site.tagline }}</h1>
+    <p>Weddings, portraits, fashion and brand photography - crafted with natural light, honest emotion and an eye for detail.</p>
+    <div class="hero-cta">
+      <a href="{{ url_for('book') }}" class="btn light">Book Your Session</a>
+      <a href="{{ url_for('portfolio') }}" class="btn ghost" style="color:#fff;border-color:#fff">View Portfolio</a>
+    </div>
+    <div class="stats">
+      <div><b>{{ '{:,}'.format(stats.shoots) }}+</b><small>Shoots delivered</small></div>
+      <div><b>10+</b><small>Years of experience</small></div>
+      <div><b>{{ stats.reviews }}</b><small>Happy client reviews</small></div>
+    </div>
+  </div>
+</section>
+
+<section class="section">
+  <div class="container">
+    <div class="section-head"><span class="eyebrow">Selected work</span><h2>A glimpse of our portfolio</h2>
+      <p>Moments we've been honoured to capture.</p></div>
+    <div class="masonry">
+      {% for p in featured %}
+      <figure class="shot {{ 'video-shot' if p.media_type == 'video' else '' }}"{% if p.media_type != 'video' %} data-src="{{ url_for('static', filename='uploads/' + p.filename) }}" data-title="{{ p.title }}"{% endif %}>
+        {% if p.media_type == 'video' %}
+        <video src="{{ url_for('static', filename='uploads/' + p.filename) }}" controls preload="metadata" playsinline aria-label="{{ p.title }}"></video>
+        {% else %}
+        <img src="{{ url_for('static', filename='uploads/' + p.filename) }}" alt="{{ p.title }}" loading="lazy">
+        {% endif %}
+        <figcaption><small>{{ p.category }}</small>{{ p.title }}</figcaption>
+      </figure>
+      {% endfor %}
+    </div>
+    <p style="text-align:center;margin-top:34px"><a class="btn ghost" href="{{ url_for('portfolio') }}">See full portfolio →</a></p>
+  </div>
+</section>
+
+<section class="section alt">
+  <div class="container">
+    <div class="section-head"><span class="eyebrow">Packages</span><h2>Simple, transparent pricing</h2>
+      <p>Choose a package that fits your story. Every session includes professional editing and a private online gallery.</p></div>
+    <div class="grid cols-3">
+      {% for p in packages %}
+      <article class="card">
+        <img class="card-img" src="{{ url_for('static', filename='uploads/' + p.image) if p.image else '' }}" alt="{{ p.name }}" loading="lazy">
+        <div class="card-body">
+          <span class="tag">{{ p.category }}</span><h3>{{ p.name }}</h3>
+          <div class="price">{{ money(p.price) }} <small>/ {{ p.duration_hrs|round|int }} hr</small></div>
+          <p class="muted" style="margin-top:8px">{{ p.description }}</p>
+          <ul class="features">{% for f in (p.features|lines)[:4] %}<li>{{ f }}</li>{% endfor %}</ul>
+          <a href="{{ url_for('book', package=p.id) }}" class="btn">Book this package</a>
+        </div>
+      </article>
+      {% endfor %}
+    </div>
+    <p style="text-align:center;margin-top:34px"><a class="btn ghost" href="{{ url_for('services') }}">All packages →</a></p>
+  </div>
+</section>
+
+<section class="section">
+  <div class="container">
+    <div class="section-head"><span class="eyebrow">Kind words</span><h2>What our clients say</h2></div>
+    <div class="grid cols-3">
+      {% for r in reviews %}
+      <div class="quote"><div class="stars">{{ '★' * r.rating }}{{ '☆' * (5 - r.rating) }}</div>
+        <p>“{{ r.body }}”</p><cite>— {{ r.name }}</cite></div>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+
+<section class="cta">
+  <div class="container">
+    <span class="eyebrow">Ready when you are</span>
+    <h2>Let's create something beautiful</h2>
+    <p>Check live availability and reserve your date in under two minutes.</p>
+    <a href="{{ url_for('book') }}" class="btn light">Check availability</a>
+  </div>
+</section>
+{% endblock %}
