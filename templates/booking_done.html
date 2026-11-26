@@ -1,0 +1,23 @@
+{% extends "base.html" %}
+{% block title %}Booking received · {{ site.studio_name }}{% endblock %}
+{% block content %}
+<section class="section"><div class="container success-box">
+  <div class="tick">✓</div>
+  <h1 style="font-size:3rem">Booking request received!</h1>
+  <p class="muted" style="margin-top:10px">Thank you, {{ b.name }}. We'll confirm your session shortly by phone or email.</p>
+  <div class="ref">{{ b.ref }}</div>
+  <div class="form-card" style="margin-top:20px">
+    <dl class="kv">
+      <dt>Package</dt><dd>{{ b.package_name or '—' }}{% if b.price %} · {{ money(b.price) }}{% endif %}</dd>
+      <dt>Date</dt><dd>{{ b.event_date|pretty_date }}</dd>
+      <dt>Time</dt><dd>{{ b.event_time|pretty_time }}</dd>
+      <dt>Location</dt><dd>{{ b.location or 'To be confirmed' }}</dd>
+      <dt>Status</dt><dd><span class="badge {{ b.status }}">{{ b.status }}</span></dd>
+    </dl>
+  </div>
+  <p style="margin-top:28px;display:flex;gap:12px;justify-content:center;flex-wrap:wrap">
+    <a href="{{ url_for('home') }}" class="btn ghost">Back to home</a>
+    {% if me %}<a href="{{ url_for('account') }}" class="btn">My bookings</a>{% else %}<a href="{{ url_for('register') }}" class="btn">Create account to track it</a>{% endif %}
+  </p>
+</div></section>
+{% endblock %}

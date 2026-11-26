@@ -1,0 +1,28 @@
+{% extends "base.html" %}
+{% block title %}Portfolio · {{ site.studio_name }}{% endblock %}
+{% block content %}
+<section class="page-head"><div class="container"><span class="eyebrow">Portfolio</span><h1 style="font-size:clamp(2.4rem,5vw,3.8rem)">Our work</h1>
+  <p>Browse by category. Click any photograph to view it full-size.</p></div></section>
+<section class="section" style="padding-top:30px">
+  <div class="container">
+    <div class="filters">
+      <a class="chip {{ 'on' if not active_cat }}" href="{{ url_for('portfolio') }}">All</a>
+      {% for c in CATEGORIES %}<a class="chip {{ 'on' if active_cat==c }}" href="{{ url_for('portfolio', cat=c) }}">{{ c }}</a>{% endfor %}
+    </div>
+    {% if photos %}
+    <div class="masonry">
+      {% for p in photos %}
+      <figure class="shot {{ 'video-shot' if p.media_type == 'video' else '' }}"{% if p.media_type != 'video' %} data-src="{{ url_for('static', filename='uploads/' + p.filename) }}" data-title="{{ p.title }}"{% endif %}>
+        {% if p.media_type == 'video' %}
+        <video src="{{ url_for('static', filename='uploads/' + p.filename) }}" controls preload="metadata" playsinline aria-label="{{ p.title }}"></video>
+        {% else %}
+        <img src="{{ url_for('static', filename='uploads/' + p.filename) }}" alt="{{ p.title }}" loading="lazy">
+        {% endif %}
+        <figcaption><small>{{ p.category }}</small>{{ p.title }}</figcaption>
+      </figure>
+      {% endfor %}
+    </div>
+    {% else %}<div class="empty">No photos in this category yet.</div>{% endif %}
+  </div>
+</section>
+{% endblock %}

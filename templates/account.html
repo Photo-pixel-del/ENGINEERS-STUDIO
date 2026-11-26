@@ -1,0 +1,51 @@
+{% extends "base.html" %}
+{% block title %}My Account · {{ site.studio_name }}{% endblock %}
+{% block content %}
+<section class="page-head"><div class="container"><span class="eyebrow">My account</span><h1 style="font-size:clamp(2.2rem,5vw,3.4rem)">Hello, {{ me.name.split(' ')[0] }}</h1></div></section>
+<section class="section" style="padding-top:30px"><div class="container acc-grid">
+  <div>
+    <div class="form-card" style="padding:26px;margin-bottom:26px">
+      <h3 style="margin-bottom:14px;display:flex;justify-content:space-between;align-items:center">My bookings <a class="btn sm" href="{{ url_for('book') }}">+ New booking</a></h3>
+      {% if bookings %}
+      <div class="table-wrap"><table>
+        <thead><tr><th>Ref</th><th>Package</th><th>Date</th><th>Status</th><th></th></tr></thead>
+        <tbody>{% for b in bookings %}
+          <tr><td><code>{{ b.ref }}</code></td><td>{{ b.package_name or '—' }}</td>
+            <td>{{ b.event_date|pretty_date }}<br><small class="muted">{{ b.event_time|pretty_time }}</small></td>
+            <td><span class="badge {{ b.status }}">{{ b.status }}</span></td>
+            <td>{% if b.status in ('pending','confirmed') and b.event_date >= today %}
+              <form method="post" action="{{ url_for('account_cancel', bid=b.id) }}" data-confirm="Cancel this booking?">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><button class="btn sm ghost">Cancel</button></form>{% endif %}</td></tr>
+        {% endfor %}</tbody></table></div>
+      {% else %}<div class="empty">You have no bookings yet.<br><br><a class="btn" href="{{ url_for('book') }}">Book your first session</a></div>{% endif %}
+    </div>
+
+    <div class="form-card" style="padding:26px">
+      <h3 style="margin-bottom:14px">Leave a review</h3>
+      <form method="post" action="{{ url_for('account_review') }}">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <div class="field" style="max-width:200px"><label>Rating</label>
+          <select name="rating"><option value="5">★★★★★ Excellent</option><option value="4">★★★★ Great</option><option value="3">★★★ Good</option><option value="2">★★ Fair</option><option value="1">★ Poor</option></select></div>
+        <div class="field"><label>Your experience</label><textarea name="body" placeholder="Tell us how your session went…" required></textarea></div>
+        <button class="btn">Submit review</button>
+      </form>
+      {% for r in my_reviews %}<p class="muted" style="margin-top:14px;font-size:.88rem">Your review ({{ r.rating }}★) — <span class="badge {{ 'live' if r.approved else 'pending' }}">{{ 'published' if r.approved else 'awaiting approval' }}</span></p>{% endfor %}
+    </div>
+  </div>
+
+  <aside class="form-card" style="padding:26px">
+    <h3 style="margin-bottom:14px">Profile</h3>
+    <form method="post" action="{{ url_for('account_profile') }}">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <div class="field"><label>Name</label><input name="name" value="{{ me.name }}" required></div>
+      <div class="field"><label>Email</label><input value="{{ me.email }}" disabled></div>
+      <div class="field"><label>Phone</label><input name="phone" value="{{ me.phone }}"></div>
+      <hr style="border:0;border-top:1px solid var(--line);margin:20px 0">
+      <p class="muted" style="font-size:.85rem;margin-bottom:12px">Change password (optional)</p>
+      <div class="field"><label>Current password</label><input type="password" name="current_password"></div>
+      <div class="field"><label>New password</label><input type="password" name="new_password" minlength="8"></div>
+      <button class="btn block">Save changes</button>
+    </form>
+  </aside>
+</div></section>
+{% endblock %}

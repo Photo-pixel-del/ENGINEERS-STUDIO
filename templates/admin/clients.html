@@ -1,0 +1,11 @@
+{% extends "admin/base.html" %}
+{% block title %}Clients{% endblock %}
+{% block content %}
+<div class="topbar"><h1>Clients</h1></div>
+<div class="panel">
+{% if clients %}<div class="table-wrap"><table><thead><tr><th>Name</th><th>Email</th><th>Phone</th><th>Bookings</th><th>Joined</th><th></th></tr></thead><tbody>
+{% for c in clients %}<tr><td><b>{{ c.name }}</b></td><td><a href="mailto:{{ c.email }}">{{ c.email }}</a></td><td>{{ c.phone or '—' }}</td><td>{{ c.bookings }}</td><td>{{ c.created_at[:10] }}</td>
+  <td><form method="post" action="{{ url_for('admin_client_delete', uid=c.id) }}" data-confirm="Delete this client account? Their bookings are kept."><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><button class="btn sm danger">Delete</button></form></td></tr>{% endfor %}
+</tbody></table></div>{% else %}<div class="empty">No clients have registered yet.</div>{% endif %}
+</div>
+{% endblock %}

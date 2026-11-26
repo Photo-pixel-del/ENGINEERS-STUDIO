@@ -1,0 +1,33 @@
+{% extends "admin/base.html" %}
+{% block title %}Settings{% endblock %}
+{% block content %}
+<div class="topbar"><h1>Settings</h1></div>
+<div class="two">
+<form method="post" class="panel"><h3>Studio information</h3>
+  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+  <div class="row"><div class="field"><label>ENGINEERS STUDIO</label><input name="studio_name" value="{{ site.studio_name }}" required></div>
+    <div class="field"><label>Currency symbol</label><input name="currency" value="{{ site.currency }}"></div></div>
+  <div class="field"><label>Tagline (home page headline)</label><input name="tagline" value="{{ site.tagline }}"></div>
+  <div class="field"><label>About text (blank line = new paragraph)</label><textarea name="about_text" style="min-height:160px">{{ site.about_text }}</textarea></div>
+  <div class="row"><div class="field"><label>Public email</label><input name="email" value="{{ site.email }}"></div>
+    <div class="field"><label>Phone</label><input name="phone" value="{{ site.phone }}"></div></div>
+  <div class="field"><label>Address</label><input name="address" value="{{ site.address }}"></div>
+  <div class="row"><div class="field"><label>Opening hours</label><textarea name="hours" style="min-height:80px">{{ site.hours }}</textarea></div>
+    <div class="field"><label>Advance payment %</label><input type="number" name="advance_percent" value="{{ site.advance_percent }}" min="0" max="100"></div></div>
+  <div class="row"><div class="field"><label>Instagram URL</label><input name="instagram" value="{{ site.instagram }}"></div>
+    <div class="field"><label>Facebook URL</label><input name="facebook" value="{{ site.facebook }}"></div></div>
+  <div class="field"><label>YouTube URL</label><input name="youtube" value="{{ site.youtube }}"></div>
+  <div class="field"><label>Google Maps embed code (iframe, optional)</label><textarea name="map_embed" style="min-height:80px">{{ site.map_embed }}</textarea>
+    <p class="hint">Paste the &lt;iframe&gt; from Google Maps → Share → Embed a map.</p></div>
+  <button class="btn">Save settings</button>
+</form>
+<form method="post" action="{{ url_for('admin_account') }}" class="panel"><h3>Admin login</h3>
+  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+  <div class="field"><label>Admin email</label><input type="email" name="email" value="{{ me.email }}" required></div>
+  <div class="field"><label>New password (leave blank to keep current)</label><input type="password" name="new_password" minlength="8"></div>
+  <div class="field"><label>Current password</label><input type="password" name="current_password" required></div>
+  <button class="btn block">Update login</button>
+  <p class="hint" style="margin-top:12px">⚠ Change the default password right after your first login.</p>
+</form>
+</div>
+{% endblock %}

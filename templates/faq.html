@@ -1,0 +1,14 @@
+{% extends "base.html" %}
+{% block title %}FAQ · {{ site.studio_name }}{% endblock %}
+{% block content %}
+<section class="page-head"><div class="container"><span class="eyebrow">Help</span><h1 style="font-size:clamp(2.4rem,5vw,3.8rem)">Frequently asked questions</h1></div></section>
+<section class="section" style="padding-top:30px"><div class="container" style="max-width:780px">
+  <details open><summary>How do I book a session?</summary><p>Choose a package on the booking page, pick a date and an available time slot, and submit your details. You'll receive a booking reference immediately and our team will confirm it shortly.</p></details>
+  <details><summary>How much advance do I need to pay?</summary><p>A {{ site.advance_percent }}% advance confirms your date. The balance is due on the day of the shoot.</p></details>
+  <details><summary>How long until I receive my photos?</summary><p>Portrait, family and product sessions are delivered within 5-7 days. Weddings take 3-4 weeks, with a sneak peek within 48 hours.</p></details>
+  <details><summary>Can I reschedule or cancel?</summary><p>Yes. Sign in to your account to cancel an upcoming booking, or contact us at least 48 hours in advance to reschedule your date free of charge.</p></details>
+  <details><summary>Do you travel for shoots?</summary><p>Absolutely. Add your location in the booking form. Travel charges may apply outside the city and will be confirmed before your booking is finalised.</p></details>
+  <details><summary>Do I get the edited photos in high resolution?</summary><p>Yes, all edited photos are delivered in full resolution with print release, so you can print and share them anywhere.</p></details>
+  <p class="form-foot">Still have questions? <a href="{{ url_for('contact') }}">Send us a message</a>.</p>
+</div></section>
+{% endblock %}

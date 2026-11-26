@@ -1,0 +1,31 @@
+{% extends "base.html" %}
+{% block title %}About · {{ site.studio_name }}{% endblock %}
+{% block content %}
+<section class="page-head"><div class="container"><span class="eyebrow">Our story</span><h1 style="font-size:clamp(2.4rem,5vw,3.8rem)">About {{ site.studio_name }}</h1></div></section>
+<section class="section" style="padding-top:30px">
+  <div class="container split">
+    <div>
+      <span class="eyebrow">Who we are</span><h2 style="margin:10px 0 18px">Photography with heart</h2>
+      {% for para in site.about_text.split('\n\n') %}<p class="muted" style="margin-bottom:16px">{{ para }}</p>{% endfor %}
+      <a href="{{ url_for('book') }}" class="btn" style="margin-top:10px">Book a session</a>
+    </div>
+    <img src="{{ url_for('static', filename='uploads/demo-04.svg') }}" alt="Studio">
+  </div>
+</section>
+<section class="section alt">
+  <div class="container">
+    <div class="section-head"><span class="eyebrow">How it works</span><h2>From booking to final gallery</h2></div>
+    <div class="grid cols-3">
+      <div class="quote"><h3>1 · Book online</h3><p style="font-size:1rem;font-family:var(--sans);margin-top:8px" class="muted">Pick a package, a date and a time slot. Availability is live, so your slot is reserved instantly.</p></div>
+      <div class="quote"><h3>2 · The shoot</h3><p style="font-size:1rem;font-family:var(--sans);margin-top:8px" class="muted">We guide your poses, lighting and outfits so you feel relaxed and look your best.</p></div>
+      <div class="quote"><h3>3 · Receive your photos</h3><p style="font-size:1rem;font-family:var(--sans);margin-top:8px" class="muted">Professionally edited photos in a private online gallery, usually within 7 days.</p></div>
+    </div>
+  </div>
+</section>
+{% if reviews %}
+<section class="section"><div class="container">
+  <div class="section-head"><span class="eyebrow">Testimonials</span><h2>Loved by our clients</h2></div>
+  <div class="grid cols-3">{% for r in reviews %}<div class="quote"><div class="stars">{{ '★' * r.rating }}</div><p>“{{ r.body }}”</p><cite>— {{ r.name }}</cite></div>{% endfor %}</div>
+</div></section>
+{% endif %}
+{% endblock %}

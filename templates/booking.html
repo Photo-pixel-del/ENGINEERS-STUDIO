@@ -1,0 +1,39 @@
+{% extends "base.html" %}
+{% block title %}Book a Session · {{ site.studio_name }}{% endblock %}
+{% block content %}
+<section class="page-head"><div class="container"><span class="eyebrow">Reservations</span><h1 style="font-size:clamp(2.4rem,5vw,3.8rem)">Book your session</h1>
+  <p>Choose a package, pick a date, then select from the live available time slots.</p></div></section>
+<section class="section" style="padding-top:30px"><div class="container" style="max-width:860px">
+  <form method="post" id="booking-form" class="form-card" novalidate>
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <input type="hidden" name="event_time" id="event_time" value="{{ form.get('event_time','') }}">
+
+    <h3 style="margin-bottom:14px">1 · Choose a package</h3>
+    <div class="pkg-pick field">
+      {% for p in packages %}
+      <label class="pkg-opt"><input type="radio" name="package_id" value="{{ p.id }}" {{ 'checked' if (pre == p.id or form.get('package_id','')|string == p.id|string) }} required>
+        <span><strong>{{ p.name }}</strong><br><small class="muted">{{ p.duration_hrs|round|int }} hr · {{ p.category }}</small></span><b>{{ money(p.price) }}</b></label>
+      {% endfor %}
+    </div>
+
+    <h3 style="margin:30px 0 14px">2 · Date & time</h3>
+    <div class="field" style="max-width:280px"><label>Preferred date *</label>
+      <input type="date" id="event_date" name="event_date" value="{{ form.get('event_date','') }}" required></div>
+    <div class="field"><label>Available time slots *</label>
+      <div class="slots" id="slots" data-selected="{{ form.get('event_time','')|pretty_time if form.get('event_time') else '' }}"></div>
+      <p class="hint" id="slot-note" style="margin-top:10px;color:var(--muted);font-size:.85rem">Pick a date to see available times.</p></div>
+
+    <h3 style="margin:30px 0 14px">3 · Your details</h3>
+    <div class="row">
+      <div class="field"><label>Full name *</label><input name="name" value="{{ form.get('name','') }}" required></div>
+      <div class="field"><label>Phone *</label><input name="phone" value="{{ form.get('phone','') }}" required></div>
+    </div>
+    <div class="field"><label>Email *</label><input type="email" name="email" value="{{ form.get('email','') }}" required></div>
+    <div class="field"><label>Shoot location (studio, venue or address)</label><input name="location" value="{{ form.get('location','') }}" placeholder="e.g. In-studio, or wedding venue name"></div>
+    <div class="field"><label>Anything we should know?</label><textarea name="notes" placeholder="Ideas, number of people, special requests…">{{ form.get('notes','') }}</textarea></div>
+    {% if not me %}<p class="notice" style="margin-bottom:18px"><a href="{{ url_for('login', next='/book') }}" style="font-weight:600;color:var(--accent-dark)">Sign in</a> or <a href="{{ url_for('register') }}" style="font-weight:600;color:var(--accent-dark)">create an account</a> to track and manage your bookings online.</p>{% endif %}
+    <button class="btn block">Request booking</button>
+    <p class="form-foot">No payment is taken online. A {{ site.advance_percent }}% advance is collected when we confirm your booking.</p>
+  </form>
+</div></section>
+{% endblock %}

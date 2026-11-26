@@ -1,0 +1,29 @@
+{% extends "admin/base.html" %}
+{% block title %}Booking {{ b.ref }}{% endblock %}
+{% block content %}
+<div class="topbar"><h1>Booking {{ b.ref }}</h1><a href="{{ url_for('admin_bookings') }}" class="btn ghost sm">← All bookings</a></div>
+<div class="two">
+  <div class="panel"><h3>Client & session</h3>
+    <dl class="kv">
+      <dt>Name</dt><dd>{{ b.name }}</dd>
+      <dt>Email</dt><dd><a href="mailto:{{ b.email }}">{{ b.email }}</a></dd>
+      <dt>Phone</dt><dd><a href="tel:{{ b.phone }}">{{ b.phone }}</a></dd>
+      <dt>Package</dt><dd>{{ b.package_name or '(deleted package)' }}{% if b.price %} · {{ money(b.price) }}{% endif %}</dd>
+      <dt>Advance due</dt><dd>{{ money((b.price or 0) * (site.advance_percent|float) / 100) }} ({{ site.advance_percent }}%)</dd>
+      <dt>Location</dt><dd>{{ b.location or '—' }}</dd>
+      <dt>Client notes</dt><dd style="white-space:pre-wrap">{{ b.notes or '—' }}</dd>
+      <dt>Requested on</dt><dd>{{ b.created_at }}</dd>
+    </dl>
+  </div>
+  <form method="post" class="panel"><h3>Manage</h3>
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <div class="field"><label>Status</label><select name="status">{% for s in STATUSES %}<option value="{{ s }}" {{ 'selected' if b.status==s }}>{{ s|capitalize }}</option>{% endfor %}</select></div>
+    <div class="row"><div class="field"><label>Date</label><input type="date" name="event_date" value="{{ b.event_date }}"></div>
+      <div class="field"><label>Time</label><select name="event_time">{% for t in slots %}<option value="{{ t }}" {{ 'selected' if b.event_time==t }}>{{ t|pretty_time }}</option>{% endfor %}</select></div></div>
+    <div class="field"><label>Private notes (only you see this)</label><textarea name="admin_note">{{ b.admin_note }}</textarea></div>
+    <button class="btn block">Save changes</button>
+  </form>
+</div>
+<form method="post" action="{{ url_for('admin_booking_delete', bid=b.id) }}" data-confirm="Permanently delete this booking?">
+  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><button class="btn danger sm">Delete booking</button></form>
+{% endblock %}

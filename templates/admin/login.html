@@ -1,0 +1,17 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Owner login · {{ site.studio_name }}</title>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+<link rel="stylesheet" href="{{ url_for('static', filename='css/admin.css') }}"></head>
+<body class="admin" style="display:block">
+{% with msgs = get_flashed_messages(with_categories=true) %}{% if msgs %}<div class="flashes">{% for cat, m in msgs %}<div class="flash {{ cat }}">{{ m }}</div>{% endfor %}</div>{% endif %}{% endwith %}
+<div class="login-wrap"><form method="post" class="login-box" novalidate>
+  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+  <span class="eyebrow">Owner area</span>
+  <h1>{{ site.studio_name }}</h1><p class="muted" style="margin-bottom:26px">Sign in to manage your studio.</p>
+  <div class="field"><label>Admin email</label><input type="email" name="email" required autofocus></div>
+  <div class="field"><label>Password</label><input type="password" name="password" required></div>
+  <button class="btn block">Sign in</button>
+  <p class="form-foot"><a href="{{ url_for('home') }}">← Back to website</a></p>
+</form></div></body></html>

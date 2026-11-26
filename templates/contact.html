@@ -1,0 +1,26 @@
+{% extends "base.html" %}
+{% block title %}Contact · {{ site.studio_name }}{% endblock %}
+{% block content %}
+<section class="page-head"><div class="container"><span class="eyebrow">Contact</span><h1 style="font-size:clamp(2.4rem,5vw,3.8rem)">Let's talk</h1>
+  <p>Questions about packages, dates or a custom project? We reply within 24 hours.</p></div></section>
+<section class="section" style="padding-top:30px"><div class="container contact-grid">
+  <div>
+    <div class="info-item"><div class="ic">📍</div><div><h4>Studio</h4><p>{{ site.address }}</p></div></div>
+    <div class="info-item"><div class="ic">📞</div><div><h4>Phone</h4><p><a href="tel:{{ site.phone }}">{{ site.phone }}</a></p></div></div>
+    <div class="info-item"><div class="ic">✉️</div><div><h4>Email</h4><p><a href="mailto:{{ site.email }}">{{ site.email }}</a></p></div></div>
+    <div class="info-item"><div class="ic">🕘</div><div><h4>Opening hours</h4><p>{{ site.hours }}</p></div></div>
+    {% if site.map_embed %}<div class="map">{{ site.map_embed|safe }}</div>{% endif %}
+  </div>
+  <form method="post" class="form-card" novalidate>
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <input class="hp" type="text" name="website" tabindex="-1" autocomplete="off">
+    <div class="row">
+      <div class="field"><label>Your name *</label><input name="name" value="{{ form.get('name','') }}" required></div>
+      <div class="field"><label>Email *</label><input type="email" name="email" value="{{ form.get('email','') }}" required></div>
+    </div>
+    <div class="field"><label>Subject</label><input name="subject" value="{{ form.get('subject','') }}"></div>
+    <div class="field"><label>Message *</label><textarea name="body" required>{{ form.get('body','') }}</textarea></div>
+    <button class="btn block">Send message</button>
+  </form>
+</div></section>
+{% endblock %}

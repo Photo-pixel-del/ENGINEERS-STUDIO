@@ -1,0 +1,28 @@
+{% extends "admin/base.html" %}
+{% block title %}Bookings{% endblock %}
+{% block content %}
+<div class="topbar"><h1>Bookings</h1><a href="{{ url_for('admin_bookings_csv') }}" class="btn ghost sm">⬇ Export CSV</a></div>
+<form class="toolbar" method="get">
+  <input name="q" value="{{ search }}" placeholder="Search name, email, phone or ref…">
+  <select name="status" onchange="this.form.submit()"><option value="">All statuses</option>
+    {% for s in STATUSES %}<option value="{{ s }}" {{ 'selected' if status==s }}>{{ s|capitalize }}</option>{% endfor %}</select>
+  <button class="btn sm">Search</button>
+</form>
+<div class="panel">
+{% if bookings %}<div class="table-wrap"><table>
+  <thead><tr><th>Ref</th><th>Client</th><th>Package</th><th>Date & time</th><th>Amount</th><th>Status</th><th>Actions</th></tr></thead>
+  <tbody>{% for b in bookings %}<tr>
+    <td><code>{{ b.ref }}</code></td>
+    <td>{{ b.name }}<br><small class="muted">{{ b.email }} · {{ b.phone }}</small></td>
+    <td>{{ b.package_name or '—' }}</td>
+    <td>{{ b.event_date|pretty_date }}<br><small class="muted">{{ b.event_time|pretty_time }}</small></td>
+    <td>{{ money(b.price or 0) }}</td>
+    <td><span class="badge {{ b.status }}">{{ b.status }}</span></td>
+    <td><div class="actions">
+      <a class="btn sm ghost" href="{{ url_for('admin_booking', bid=b.id) }}">Open</a>
+      {% if b.status=='pending' %}<form method="post" action="{{ url_for('admin_booking_status', bid=b.id) }}" class="inline"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><input type="hidden" name="status" value="confirmed"><button class="btn sm">Confirm</button></form>{% endif %}
+      {% if b.status=='confirmed' %}<form method="post" action="{{ url_for('admin_booking_status', bid=b.id) }}" class="inline"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><input type="hidden" name="status" value="completed"><button class="btn sm">Complete</button></form>{% endif %}
+    </div></td></tr>{% endfor %}</tbody></table></div>
+{% else %}<div class="empty">No bookings found.</div>{% endif %}
+</div>
+{% endblock %}

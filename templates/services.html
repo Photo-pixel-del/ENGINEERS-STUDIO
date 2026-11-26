@@ -1,0 +1,26 @@
+{% extends "base.html" %}
+{% block title %}Packages & Pricing · {{ site.studio_name }}{% endblock %}
+{% block content %}
+<section class="page-head"><div class="container"><span class="eyebrow">Packages</span><h1 style="font-size:clamp(2.4rem,5vw,3.8rem)">Packages & pricing</h1>
+  <p>Every package includes professional colour-grading, a private online gallery and full print rights.</p></div></section>
+<section class="section" style="padding-top:30px">
+  <div class="container">
+    <div class="grid cols-3">
+      {% for p in packages %}
+      <article class="card">
+        <img class="card-img" src="{{ url_for('static', filename='uploads/' + p.image) if p.image else '' }}" alt="{{ p.name }}" loading="lazy">
+        <div class="card-body">
+          <span class="tag">{{ p.category }}</span><h3>{{ p.name }}</h3>
+          <div class="price">{{ money(p.price) }} <small>· {{ p.duration_hrs|round|int }} hr session</small></div>
+          <p class="muted" style="margin-top:8px">{{ p.description }}</p>
+          <ul class="features">{% for f in p.features|lines %}<li>{{ f }}</li>{% endfor %}</ul>
+          <a href="{{ url_for('book', package=p.id) }}" class="btn">Book this package</a>
+        </div>
+      </article>
+      {% else %}<div class="empty">Packages coming soon.</div>
+      {% endfor %}
+    </div>
+    <div class="notice" style="margin-top:36px">A {{ site.advance_percent }}% advance confirms your date; the balance is due on the day of the shoot. Need something custom? <a href="{{ url_for('contact') }}" style="color:var(--accent-dark);font-weight:600">Get in touch</a>.</div>
+  </div>
+</section>
+{% endblock %}

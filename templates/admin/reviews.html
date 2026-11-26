@@ -1,0 +1,23 @@
+{% extends "admin/base.html" %}
+{% block title %}Reviews{% endblock %}
+{% block content %}
+<div class="topbar"><h1>Reviews & testimonials</h1></div>
+<div class="two">
+  <div class="panel">
+    <div class="table-wrap"><table><thead><tr><th>Client</th><th>Rating</th><th>Review</th><th>Status</th><th></th></tr></thead><tbody>
+    {% for r in reviews %}<tr><td>{{ r.name }}<br><small class="muted">{{ r.created_at[:10] }}</small></td>
+      <td style="color:#e0a526;white-space:nowrap">{{ '★' * r.rating }}</td><td style="max-width:340px">{{ r.body }}</td>
+      <td><span class="badge {{ 'live' if r.approved else 'pending' }}">{{ 'Published' if r.approved else 'Pending' }}</span></td>
+      <td><div class="actions">
+        <form method="post" action="{{ url_for('admin_review_toggle', rid=r.id) }}"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><button class="btn sm {{ 'ghost' if r.approved }}">{{ 'Unpublish' if r.approved else 'Approve' }}</button></form>
+        <form method="post" action="{{ url_for('admin_review_delete', rid=r.id) }}" data-confirm="Delete this review?"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><button class="btn sm danger">Delete</button></form></div></td></tr>
+    {% else %}<tr><td colspan="5" class="empty">No reviews yet.</td></tr>{% endfor %}</tbody></table></div>
+  </div>
+  <form method="post" action="{{ url_for('admin_review_add') }}" class="panel"><h3>Add a testimonial</h3>
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <div class="field"><label>Client name</label><input name="name" required></div>
+    <div class="field"><label>Rating</label><select name="rating"><option value="5">5 stars</option><option value="4">4 stars</option><option value="3">3 stars</option></select></div>
+    <div class="field"><label>Review</label><textarea name="body" required></textarea></div>
+    <button class="btn block">Publish</button></form>
+</div>
+{% endblock %}

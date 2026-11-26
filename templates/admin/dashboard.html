@@ -1,0 +1,42 @@
+{% extends "admin/base.html" %}
+{% block title %}Dashboard{% endblock %}
+{% block content %}
+<div class="topbar"><h1>Dashboard</h1><a href="{{ url_for('admin_bookings_csv') }}" class="btn ghost sm">⬇ Export bookings (CSV)</a></div>
+<div class="kpis">
+  <div class="kpi {{ 'hot' if stats.pending }}"><small>Pending bookings</small><b>{{ stats.pending }}</b></div>
+  <div class="kpi"><small>Upcoming confirmed</small><b>{{ stats.upcoming }}</b></div>
+  <div class="kpi"><small>Revenue this month</small><b>{{ money(stats.revenue_month) }}</b></div>
+  <div class="kpi"><small>Completed revenue</small><b>{{ money(stats.revenue_total) }}</b></div>
+  <div class="kpi"><small>Registered clients</small><b>{{ stats.clients }}</b></div>
+  <div class="kpi {{ 'hot' if stats.messages }}"><small>Unread messages</small><b>{{ stats.messages }}</b></div>
+  <div class="kpi"><small>Portfolio photos</small><b>{{ stats.photos }}</b></div>
+  <div class="kpi {{ 'hot' if stats.reviews_pending }}"><small>Reviews to approve</small><b>{{ stats.reviews_pending }}</b></div>
+</div>
+<div class="two">
+  <div>
+    <div class="panel"><h3>Upcoming sessions <a href="{{ url_for('admin_calendar') }}">Calendar →</a></h3>
+      {% if upcoming %}<div class="table-wrap"><table>
+        <thead><tr><th>Date</th><th>Client</th><th>Package</th><th>Status</th><th></th></tr></thead>
+        <tbody>{% for b in upcoming %}<tr>
+          <td>{{ b.event_date|pretty_date }}<br><small class="muted">{{ b.event_time|pretty_time }}</small></td>
+          <td>{{ b.name }}<br><small class="muted">{{ b.phone }}</small></td><td>{{ b.package_name or '—' }}</td>
+          <td><span class="badge {{ b.status }}">{{ b.status }}</span></td>
+          <td><a class="btn sm ghost" href="{{ url_for('admin_booking', bid=b.id) }}">Open</a></td></tr>{% endfor %}</tbody></table></div>
+      {% else %}<div class="empty">No upcoming sessions.</div>{% endif %}
+    </div>
+    <div class="panel"><h3>Latest booking requests <a href="{{ url_for('admin_bookings') }}">View all →</a></h3>
+      {% if recent %}<div class="table-wrap"><table><tbody>{% for b in recent %}<tr>
+        <td><code>{{ b.ref }}</code></td><td>{{ b.name }}</td><td>{{ b.package_name or '—' }}</td><td>{{ b.event_date|pretty_date }}</td>
+        <td><span class="badge {{ b.status }}">{{ b.status }}</span></td>
+        <td class="actions">{% if b.status=='pending' %}<form method="post" action="{{ url_for('admin_booking_status', bid=b.id) }}" class="inline"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><input type="hidden" name="status" value="confirmed"><button class="btn sm">Confirm</button></form>{% endif %}</td></tr>{% endfor %}</tbody></table></div>
+      {% else %}<div class="empty">No bookings yet.</div>{% endif %}
+    </div>
+  </div>
+  <div class="panel"><h3>Bookings by package</h3>
+    {% set top = (by_package[0].c if by_package else 1) %}
+    {% for p in by_package %}<div><div style="display:flex;justify-content:space-between;font-size:.88rem"><span>{{ p.name }}</span><b>{{ p.c }}</b></div>
+      <div class="bar"><i style="width:{{ (p.c / top * 100)|round }}%"></i></div></div>
+    {% else %}<div class="empty">No data yet.</div>{% endfor %}
+  </div>
+</div>
+{% endblock %}

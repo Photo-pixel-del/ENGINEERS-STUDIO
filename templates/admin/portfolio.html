@@ -1,0 +1,36 @@
+{% extends "admin/base.html" %}
+{% block title %}Portfolio{% endblock %}
+{% block content %}
+<div class="topbar"><h1>Portfolio</h1></div>
+<form method="post" enctype="multipart/form-data" class="panel"><h3>Upload photos</h3>
+  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+  <div class="row" style="grid-template-columns:2fr 1fr 1fr">
+    <div class="field"><label>Images (select one or many) *</label><input type="file" name="images" accept="image/*" multiple required></div>
+    <div class="field"><label>Category</label><select name="category">{% for c in CATEGORIES %}<option>{{ c }}</option>{% endfor %}</select></div>
+    <div class="field"><label>Title (optional)</label><input name="title" placeholder="Defaults to file name"></div>
+  </div>
+  <label class="check field"><input type="checkbox" name="featured"> Show on home page</label>
+  <button class="btn">Upload</button> <span class="hint">JPG, PNG, WEBP, GIF · max 12 MB per request</span>
+</form>
+<div class="filters" style="justify-content:flex-start">
+  <a class="chip {{ 'on' if not active_cat }}" href="{{ url_for('admin_portfolio') }}">All</a>
+  {% for c in CATEGORIES %}<a class="chip {{ 'on' if active_cat==c }}" href="{{ url_for('admin_portfolio', cat=c) }}">{{ c }}</a>{% endfor %}
+</div>
+<div class="thumbs">
+{% for p in photos %}
+  <div class="thumb">
+    {% if p.media_type == 'video' %}<video src="{{ url_for('static', filename='uploads/' + p.filename) }}" controls preload="metadata" playsinline aria-label="{{ p.title }}"></video>
+    {% else %}<img src="{{ url_for('static', filename='uploads/' + p.filename) }}" alt="{{ p.title }}" loading="lazy">{% endif %}
+    <div class="meta">
+      <form method="post" action="{{ url_for('admin_photo_update', pid=p.id) }}" style="display:grid;gap:6px">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <input name="title" value="{{ p.title }}">
+        <select name="category">{% for c in CATEGORIES %}<option {{ 'selected' if p.category==c }}>{{ c }}</option>{% endfor %}</select>
+        <label class="check"><input type="checkbox" name="featured" {{ 'checked' if p.featured }}> Featured on home</label>
+        <button class="btn sm ghost">Save</button>
+      </form>
+      <form method="post" action="{{ url_for('admin_photo_delete', pid=p.id) }}" data-confirm="Delete this photo?"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><button class="btn sm danger" style="width:100%;justify-content:center">Delete</button></form>
+    </div></div>
+{% else %}<div class="empty" style="grid-column:1/-1">No photos yet. Upload your first above.</div>{% endfor %}
+</div>
+{% endblock %}
